@@ -1,0 +1,64 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: canary-app
+spec:
+  replicas: 10            # 10 pods, so 1 new pod = 10% of traffic
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: canary-app
+  template:
+    metadata:
+      labels:
+        app: canary-app
+    spec:
+      containers:
+        - name: app
+          image: ghcr.io/nisargar983/canary-app:latest
+          ports:
+            - containerPort: 5000
+          env:
+            # Fault switches. Keep all "0" for a good release.
+            - name: ERROR_RATE
+              value: "0"
+            - name: LATENCY_MS
+              value: "0"
+            - name: LEAK_KB
+              value: "0"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+          resources:
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+  strategy:
+    canary:
+      steps:
+        - setWeight: 10
+        - pause: {duration: 2m}
+        - setWeight: 50
+        - pause: {duration: 2m}
+      analysis:             # runs in the background; a failure aborts and rolls back
+        templates:
+          - templateName: canary-health
+        startingStep: 1
+        args:
+          - name: hash
+            valueFrom:
+              podTemplateHashValue: Latest
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: canary-app
+spec:
+  selector:
+    app: canary-app
+  ports:
+    - port: 80
+      targetPort: 5000

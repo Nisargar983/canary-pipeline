@@ -1,0 +1,17 @@
+# Argo CD watches the k8s folder on GitHub and deploys every change
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: canary-app
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Nisargar983/canary-pipeline.git
+    targetRevision: main
+    path: k8s
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: default
+  syncPolicy:
+    automated: {}
