@@ -39,7 +39,7 @@ def home():
         _leak.append("x" * (LEAK_KB * 1024))
     if random.random() < ERROR_RATE:
         return jsonify(error="simulated failure"), 500
-    return jsonify(message="Hello from the canary app",
+    return jsonify(message="Hello from version 2",
                    version=os.getenv("APP_VERSION", "dev"))
 
 
