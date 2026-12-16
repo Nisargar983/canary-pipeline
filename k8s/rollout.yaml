@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: app
-          image: ghcr.io/nisargar983/canary-app:latest
+          image: ghcr.io/nisargar983/canary-app:2e7323c
           ports:
             - containerPort: 5000
           env:
