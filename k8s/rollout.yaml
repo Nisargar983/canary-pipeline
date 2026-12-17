@@ -21,7 +21,7 @@ spec:
           env:
             # Fault switches. Keep all "0" for a good release.
             - name: ERROR_RATE
-              value: "0.3"
+              value: "0"
             - name: LATENCY_MS
               value: "0"
             - name: LEAK_KB
